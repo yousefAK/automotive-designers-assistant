@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { HealthController } from './health/health/health.controller';
 import { PrismaModule } from './prisma/prisma/prisma.module';
 import { ConfigModule } from '@nestjs/config';
+import { AuthenticationModule } from './authentication/authentication.module';
+import { UsersService } from './users/users.service';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -13,8 +14,10 @@ import { ConfigModule } from '@nestjs/config';
       envFilePath: '../.env',
     }),
     PrismaModule,
+    AuthenticationModule,
+    UsersModule,
   ],
-  controllers: [AppController, HealthController],
-  providers: [AppService],
+  controllers: [HealthController],
+  providers: [UsersService],
 })
 export class AppModule {}
