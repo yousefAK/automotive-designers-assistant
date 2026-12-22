@@ -15,6 +15,17 @@ services:
         test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
         interval: 3s
         retries: 20
+    
+    backend:
+      build: ./ada-backend
+      environment:
+        PORT: 3001
+      ports:
+        - "${ADA_BACKEND_PORT}:3001"
+      depends_on:
+        - database
+      # TODO add health check for backend service.
+
 
 volumes:
   database-data:
