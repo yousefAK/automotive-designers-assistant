@@ -22,6 +22,8 @@ services:
       PORT: 3001
       POSTGRES_DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}"
       JWT_SECRET: ${JWT_SECRET}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      AI_PROVIDER: ${AI_PROVIDER}
     ports:
       - "${ADA_BACKEND_PORT}:3001"
     depends_on:
