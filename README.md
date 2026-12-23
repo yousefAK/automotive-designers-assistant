@@ -1,1 +1,1 @@
-## Automotive Designers Assistant
+## AI Design Brief Assistant
