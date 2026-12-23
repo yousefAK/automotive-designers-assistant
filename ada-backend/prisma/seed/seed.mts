@@ -2,8 +2,12 @@ import { Logger } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { hash } from 'bcryptjs';
 
-const TEST_PASSWORD = 'test_password';
+const TEST_PASSWORD = 'password';
 const TEST_USERS = [
+  {
+    name: 'Mark Doe',
+    email: 'test@lmesh.eu',
+  },
   {
     name: 'John Doe',
     email: 'john.doe@yopmail.com',
