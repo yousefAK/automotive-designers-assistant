@@ -25,4 +25,22 @@ export class ProjectsService {
       select: PROJECT_FIELDS,
     });
   }
+
+  async findAll(ownerId: string): Promise<ProjectResponseDto[]> {
+    return this.prismaService.project.findMany({
+      where: { ownerId },
+      orderBy: { createdAt: 'desc' },
+      select: PROJECT_FIELDS,
+    });
+  }
+
+  async findOne(
+    ownerId: string,
+    id: string,
+  ): Promise<ProjectResponseDto | null> {
+    return await this.prismaService.project.findFirst({
+      where: { id, ownerId },
+      select: PROJECT_FIELDS,
+    });
+  }
 }

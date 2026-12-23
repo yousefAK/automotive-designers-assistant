@@ -1,7 +1,16 @@
-import { Body, Controller, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiNotFoundResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -12,6 +21,7 @@ import { SwaggerDataResponse } from '../common/decorators/swagger-data-response.
 import { ProjectResponseDto } from '../outputs/projects/project-response.dto';
 import { CurrentUserId } from '../common/decorators/current-user-id.decorator';
 import { CreateProjectDto } from '../inputs/projects/create-project.dto';
+import { ProjectNotFoundException } from '../common/exceptions/projects/project-not-found.exception';
 
 @ApiTags('projects')
 @ApiBearerAuth()
@@ -37,5 +47,34 @@ export class ProjectsController {
     @Body() dto: CreateProjectDto,
   ): Promise<{ data: ProjectResponseDto }> {
     return { data: await this.projectsService.create(userId, dto) };
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'List authenticated user projects' })
+  @SwaggerDataResponse(ProjectResponseDto, HttpStatus.OK, true)
+  async findAll(
+    @CurrentUserId() userId: string,
+  ): Promise<{ data: ProjectResponseDto[] }> {
+    return { data: await this.projectsService.findAll(userId) };
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'get project' })
+  @SwaggerDataResponse(ProjectResponseDto)
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'The project not found',
+  })
+  async findOne(
+    @CurrentUserId() userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ data: ProjectResponseDto }> {
+    const project = await this.projectsService.findOne(userId, id);
+
+    if (!project) {
+      throw new ProjectNotFoundException();
+    }
+
+    return { data: project };
   }
 }

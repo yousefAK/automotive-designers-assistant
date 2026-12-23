@@ -5,6 +5,7 @@ import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 export const SwaggerDataResponse = (
   dto: Type,
   status = HttpStatus.OK,
+  isArray = false,
 ): MethodDecorator & ClassDecorator =>
   applyDecorators(
     ApiExtraModels(dto),
@@ -12,7 +13,11 @@ export const SwaggerDataResponse = (
       status,
       schema: {
         required: ['data'],
-        properties: { data: { $ref: getSchemaPath(dto) } },
+        properties: {
+          data: isArray
+            ? { type: 'array', items: { $ref: getSchemaPath(dto) } }
+            : { $ref: getSchemaPath(dto) },
+        },
       },
     }),
   );
