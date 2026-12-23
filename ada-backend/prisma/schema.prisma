@@ -8,12 +8,26 @@ generator client {
 }
 
 model User {
-    id        String   @id @default(uuid()) @db.Uuid
-    name      String   @db.VarChar(255)
-    email     String   @unique @db.VarChar(255)
-    password  String   @db.VarChar(255)
-    createdAt DateTime @default(now()) @map("created_at")
-    updatedAt DateTime @updatedAt @map("updated_at")
+    id        String    @id @default(uuid()) @db.Uuid
+    name      String    @db.VarChar(255)
+    email     String    @unique @db.VarChar(255)
+    password  String    @db.VarChar(255)
+    createdAt DateTime  @default(now()) @map("created_at")
+    updatedAt DateTime  @updatedAt @map("updated_at")
+    projects  Project[]
 
     @@map("users")
+}
+
+model Project {
+    id          String   @id @default(uuid()) @db.Uuid
+    title       String   @db.VarChar(510)
+    description String?
+    ownerId     String   @map("owner_id") @db.Uuid
+    owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+
+    @@index([ownerId])
+    @@map("projects")
 }
