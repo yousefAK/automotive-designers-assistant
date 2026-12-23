@@ -69,11 +69,7 @@ export class ProjectsController {
     @CurrentUserId() userId: string,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ data: ProjectResponseDto }> {
-    const project = await this.projectsService.findOne(userId, id);
-
-    if (!project) {
-      throw new ProjectNotFoundException();
-    }
+    const project = await this.projectsService.getProject(userId, id);
 
     return { data: project };
   }

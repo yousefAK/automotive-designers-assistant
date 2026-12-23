@@ -3,7 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
@@ -23,8 +22,6 @@ import { Readable } from 'node:stream';
 import { ErrorResponseDto } from '../outputs/error-response.dto';
 import { SwaggerDataResponse } from '../common/decorators/swagger-data-response.decorator';
 import { CurrentUserId } from '../common/decorators/current-user-id.decorator';
-import { ProjectResponseDto } from '../outputs/projects/project-response.dto';
-import { ProjectNotFoundException } from '../common/exceptions/projects/project-not-found.exception';
 import { MessageResponseDto } from '../outputs/ai-chat/message-response.dto';
 import { AiChatService } from './ai-chat.service';
 import { ProjectsService } from '../projects/projects.service';
@@ -71,7 +68,7 @@ export class AiChatController {
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Body() { content }: MessageInputDto,
   ): Promise<StreamableFile> {
-    const project = await this.getProject(userId, projectId);
+    const project = await this.projectsService.getProject(userId, projectId);
     const events = await this.aiChatService.askAi(project, content);
 
     return new StreamableFile(Readable.from(events), {
@@ -88,21 +85,9 @@ export class AiChatController {
     @CurrentUserId() userId: string,
     @Param('projectId', ParseUUIDPipe) projectId: string,
   ): Promise<{ data: MessageResponseDto[] }> {
-    const project = await this.getProject(userId, projectId);
+    const project = await this.projectsService.getProject(userId, projectId);
 
     return { data: await this.aiChatService.findMessages(project.id) };
-  }
-
-  private async getProject(
-    userId: string,
-    projectId: string,
-  ): Promise<ProjectResponseDto> {
-    const project = await this.projectsService.findOne(userId, projectId);
-    if (!project) {
-      throw new ProjectNotFoundException();
-    }
-
-    return project;
   }
 
   @Delete()
@@ -111,7 +96,7 @@ export class AiChatController {
     @CurrentUserId() userId: string,
     @Param('projectId', ParseUUIDPipe) projectId: string,
   ): Promise<void> {
-    const project = await this.getProject(userId, projectId);
+    const project = await this.projectsService.getProject(userId, projectId);
 
     await this.aiChatService.resetChat(project.id);
   }

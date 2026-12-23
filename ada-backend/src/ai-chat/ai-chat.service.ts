@@ -6,6 +6,8 @@ import { MessageResponseDto } from '../outputs/ai-chat/message-response.dto';
 import { AiUnavailableException } from '../common/exceptions/ai/ai-unavailable.exception';
 import { AppException } from '../common/exceptions/app.exception';
 import { ErrorCode } from '../common/enums/error-code.enum';
+import { buildSummaryPrompt } from './ai-summery-prompt.builder';
+import { AiSummaryException } from '../common/exceptions/ai/ai-summery-exception.exception';
 
 const MESSAGE_FIELDS = {
   id: true,
@@ -74,7 +76,7 @@ export class AiChatService {
   private async *streamEvents(
     pieces: AsyncIterator<string>,
     firstPiece: IteratorResult<string>,
-    save: (answer: string) => Promise<MessageResponseDto>,
+    save: (answer: string) => object | Promise<object>,
   ): AsyncGenerator<string> {
     let answer = '';
     try {
@@ -131,6 +133,48 @@ export class AiChatService {
       where: { projectId, deletedAt: null },
       data: { deletedAt: new Date() },
     });
+  }
+
+  async summarise(
+    project: ProjectContext & { id: string },
+  ): Promise<AsyncIterable<string> | null> {
+    const messages = await this.findLastMessages(project.id, 100);
+    if (messages.length === 0) {
+      return null;
+    }
+
+    return this.startAnswer(
+      buildSummaryPrompt(project, messages),
+      (content) => ({ content }),
+    );
+  }
+
+  private async findLastMessages(
+    projectId: string,
+    limit: number,
+  ): Promise<AiMessage[]> {
+    const messages = await this.prismaService.message.findMany({
+      where: { projectId, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      select: { role: true, content: true },
+    });
+
+    return messages.reverse();
+  }
+
+  private async startAnswer(
+    prompt: AiMessage[],
+    finish: (answer: string) => object | Promise<object>,
+  ): Promise<AsyncIterable<string>> {
+    const pieces = this.aiProvider.streamAnswer(prompt)[Symbol.asyncIterator]();
+
+    const firstPiece = await pieces.next();
+    if (firstPiece.done) {
+      throw new AiSummaryException();
+    }
+
+    return this.streamEvents(pieces, firstPiece, finish);
   }
 }
 
