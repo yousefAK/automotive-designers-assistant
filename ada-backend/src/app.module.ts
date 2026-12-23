@@ -3,8 +3,9 @@ import { HealthController } from './health/health/health.controller';
 import { PrismaModule } from './prisma/prisma/prisma.module';
 import { ConfigModule } from '@nestjs/config';
 import { AuthenticationModule } from './authentication/authentication.module';
-import { UsersService } from './users/users.service';
 import { UsersModule } from './users/users.module';
+import { APP_FILTER } from '@nestjs/core';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 @Module({
   imports: [
@@ -18,6 +19,6 @@ import { UsersModule } from './users/users.module';
     UsersModule,
   ],
   controllers: [HealthController],
-  providers: [UsersService],
+  providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })
 export class AppModule {}
