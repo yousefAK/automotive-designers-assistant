@@ -125,6 +125,13 @@ export class AiChatService {
 
     return { message: 'Something went wrong', code: ErrorCode.InternalError };
   }
+
+  async resetChat(projectId: string): Promise<void> {
+    await this.prismaService.message.updateMany({
+      where: { projectId, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+  }
 }
 
 function toEvent(name: 'text' | 'done' | 'error', data: unknown): string {

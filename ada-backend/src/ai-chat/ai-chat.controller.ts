@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
@@ -101,5 +103,16 @@ export class AiChatController {
     }
 
     return project;
+  }
+
+  @Delete()
+  @ApiOperation({ summary: 'Reset the chat of a project' })
+  async reset(
+    @CurrentUserId() userId: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+  ): Promise<void> {
+    const project = await this.getProject(userId, projectId);
+
+    await this.aiChatService.resetChat(project.id);
   }
 }
