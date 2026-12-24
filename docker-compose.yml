@@ -27,7 +27,9 @@ services:
     ports:
       - "${ADA_BACKEND_PORT}:3001"
     depends_on:
-      - database
+      database:
+        # the backend waits for the database health check before starting
+        condition: service_healthy
     # TODO add health check for backend service.
 
   frontend:
