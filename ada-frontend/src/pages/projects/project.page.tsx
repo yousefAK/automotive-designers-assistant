@@ -2,7 +2,8 @@ import {Link, useParams} from "@tanstack/react-router";
 import {useQuery} from "@tanstack/react-query";
 import {getProject} from "@/backend-api/projects/projects.api.tsx";
 import {Button} from "@/components/ui/button.tsx";
-import {getMessages} from "@/backend-api/messages/messages.api.tsx";
+import {getMessages, MessageRole} from "@/backend-api/messages/messages.api.tsx";
+import {cn} from "cn";
 
 export function ProjectPage() {
     const { projectId } = useParams({ strict: false })
@@ -52,6 +53,16 @@ function MessageList({ projectId }: { projectId: string }) {
             {messages.map((message) => (
                 <li
                     key={message.id}
+                    className={cn(
+                        'rounded-lg px-4 py-2',
+                        message.role === MessageRole.User &&
+                        'ml-2 bg-blue-100 text-blue-900',
+                        message.role === MessageRole.Assistant &&
+                        'ml-4 bg-gray-100 text-gray-900',
+                        message.role !== MessageRole.User &&
+                        message.role !== MessageRole.Assistant &&
+                        'ml-4 bg-yellow-100 text-yellow-900',
+                    )}
                 >
                     {message.content}
                 </li>
