@@ -2,6 +2,7 @@ import {Link, useParams} from "@tanstack/react-router";
 import {useQuery} from "@tanstack/react-query";
 import {getProject} from "@/backend-api/projects/projects.api.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {getMessages} from "@/backend-api/messages/messages.api.tsx";
 
 export function ProjectPage() {
     const { projectId } = useParams({ strict: false })
@@ -26,6 +27,35 @@ export function ProjectPage() {
                     Back to projects
                 </Link>
             </Button>
+
+            <MessageList projectId={projectId} />
         </main>
+    )
+}
+
+function MessageList({ projectId }: { projectId: string }) {
+    const {
+        data: messages,
+        // While the messages is not loaded yet or has an error, we should check that to avoid breaking the page.
+        isPending,
+        isError,
+        error,
+    } = useQuery({ queryKey: ['messages', projectId], queryFn: () => getMessages(projectId) })
+
+    if (isPending) return <div>Loading projects...</div>
+    if (isError) return <div>Could not load projects: {error.message}</div>
+    if (!messages) return <div>No messages yet</div>
+    if (messages.length === 0) return <div>No messages yet</div>
+
+    return (
+        <ul className="flex flex-col gap-3">
+            {messages.map((message) => (
+                <li
+                    key={message.id}
+                >
+                    {message.content}
+                </li>
+            ))}
+        </ul>
     )
 }

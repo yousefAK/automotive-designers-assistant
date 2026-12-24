@@ -28,14 +28,8 @@ function ProjectsList() {
 
     if (isPending) return <div>Loading projects...</div>
     if (isError) return <div>Could not load projects: {error.message}</div>
-    if (!projects) return <div>No pages yet</div>
+    if (!projects) return <div>No projects yet</div>
     if (projects.length === 0) return <div>No projects yet</div>
-
-    console.log(projects)
-
-    if (projects.length === 0) {
-        return <div>No projects yet</div>
-    }
 
     return (
         <ul>
