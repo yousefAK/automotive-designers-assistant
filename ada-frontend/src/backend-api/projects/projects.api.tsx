@@ -12,11 +12,13 @@ export interface NewProject {
 }
 
 export function getProjects() {
-    return apiRequest<Project[]>('/projects', {
-        method: 'GET',
-    })
+    return apiRequest<Project[]>('/projects', { method: 'GET' })
 }
 
 export function createProject(project: NewProject) {
     return apiRequest<Project>('/projects', { method: 'POST', body: project })
+}
+
+export function getProject(projectId: string) {
+    return apiRequest<Project>(`/projects/${projectId}`, { method: 'GET' })
 }

@@ -3,6 +3,7 @@ import {LoginPage} from "@/pages/login/login.page.tsx";
 import {ProjectsPage} from "@/pages/projects/projects.page.tsx";
 import {useAuthStore} from "@/stores/auth.store.ts";
 import {Layout} from "@/components/layout/layout.tsx";
+import {ProjectPage} from "@/pages/projects/project.page.tsx";
 
 const rootRoute = createRootRoute();
 
@@ -34,11 +35,20 @@ const projectsRoute = createRoute({
     component: ProjectsPage,
 })
 
+const projectPageRouter = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/projects/$projectId',
+    component: ProjectPage,
+})
+
 export const router = createRouter({
     routeTree: rootRoute.addChildren([
         homeRoute,
         loginRoute,
-        authenticatedRoute.addChildren([projectsRoute]),
+        authenticatedRoute.addChildren([
+            projectsRoute,
+            projectPageRouter,
+        ]),
     ]),
 })
 

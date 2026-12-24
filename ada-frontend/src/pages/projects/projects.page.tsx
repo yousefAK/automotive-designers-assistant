@@ -5,6 +5,7 @@ import {Label} from "@/components/ui/label.tsx";
 import {Input} from "@/components/ui/input.tsx";
 import {Textarea} from "@/components/ui/textarea.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {Link} from "@tanstack/react-router";
 
 export function ProjectsPage() {
     return (
@@ -40,10 +41,16 @@ function ProjectsList() {
         <ul>
             {projects.map((project) => (
                 <li key={project.id}>
-                    <h2>{project.title}</h2>
-                    <p>
-                        {project.description}
-                    </p>
+                    <Link
+                        to="/projects/$projectId"
+                        params={{ projectId: project.id }}
+                        className="block rounded-lg border p-4 hover:bg-muted"
+                    >
+                        <h2>{project.title}</h2>
+                        <p>
+                            {project.description}
+                        </p>
+                    </Link>
                 </li>
             ))}
         </ul>
