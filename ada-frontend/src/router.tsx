@@ -10,6 +10,13 @@ const rootRoute = createRootRoute();
 const homeRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/',
+    beforeLoad: () => {
+        if (useAuthStore.getState().token) {
+            throw redirect({ to: '/projects' })
+        }
+
+        throw redirect({ to: '/login' })
+    },
 })
 
 const loginRoute = createRoute({
