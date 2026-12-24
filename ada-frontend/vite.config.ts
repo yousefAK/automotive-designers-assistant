@@ -10,6 +10,9 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
-    proxy: { '/api': 'http://127.0.0.1:3009' },
+    // It tells Vite to listen on all network interfaces,
+    // Vite can be reachable from outside your computer—for example, from another device or a Docker container
+    host: '0.0.0.0',
+    proxy: { '/api': process.env.API_PROXY_TARGET ?? '0.0.0.0' },
   },
 })

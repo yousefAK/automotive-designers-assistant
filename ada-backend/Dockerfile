@@ -32,4 +32,4 @@ COPY --from=stageBuild /app/dist ./dist
 USER node
 
 # Runs the Prisma migrations and then starts the application.
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec node dist/src/main.js"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && npm run seed && exec node dist/src/main.js"]

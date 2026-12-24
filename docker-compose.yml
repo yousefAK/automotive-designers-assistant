@@ -30,5 +30,14 @@ services:
       - database
     # TODO add health check for backend service.
 
+  frontend:
+    build: ./ada-frontend
+    environment:
+      API_PROXY_TARGET: http://backend:3001
+    ports:
+      - "${ADA_FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      - backend
+
 volumes:
   database-data:
