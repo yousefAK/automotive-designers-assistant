@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth.store'
-import {getCurrentUser} from "@/auth/user.api.tsx";
+import {getCurrentUser} from "@/backend-api/user/user.api.tsx";
 import {Outlet, useNavigate} from "@tanstack/react-router";
 
 /** Layout for every page that is authenticated */

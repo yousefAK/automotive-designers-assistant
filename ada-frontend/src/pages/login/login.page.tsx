@@ -3,7 +3,7 @@ import {Label} from "@/components/ui/label.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import type {FormEvent} from "react";
 import {useMutation} from "@tanstack/react-query";
-import {login} from "@/auth/login.api.tsx";
+import {login} from "@/backend-api/auth/login.api.tsx";
 import {useAuthStore} from "@/stores/auth.store.ts";
 import {useNavigate} from "@tanstack/react-router";
 

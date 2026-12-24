@@ -1,4 +1,4 @@
-import {apiRequest} from "@/lib/api-connect.ts";
+import {apiRequest} from "@/backend-api/api-connect.ts";
 
 export interface CurrentUser {
     name: string
