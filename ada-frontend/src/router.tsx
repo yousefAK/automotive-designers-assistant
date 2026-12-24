@@ -1,6 +1,8 @@
-import {createRootRoute, createRoute, createRouter} from "@tanstack/react-router";
+import {createRootRoute, createRoute, createRouter, redirect} from "@tanstack/react-router";
 import {LoginPage} from "@/pages/login/login.page.tsx";
 import {ProjectsPage} from "@/pages/projects/projects.page.tsx";
+import {useAuthStore} from "@/stores/auth.store.ts";
+import {Layout} from "@/components/layout/layout.tsx";
 
 const rootRoute = createRootRoute();
 
@@ -15,8 +17,19 @@ const loginRoute = createRoute({
     component: LoginPage,
 })
 
-const projectsRoute = createRoute({
+const authenticatedRoute = createRoute({
     getParentRoute: () => rootRoute,
+    id: 'authenticated',
+    beforeLoad: () => {
+        if (!useAuthStore.getState().token) {
+            throw redirect({ to: '/login' })
+        }
+    },
+    component: Layout, // layout applied for every page that needs login
+})
+
+const projectsRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
     path: '/projects',
     component: ProjectsPage,
 })
@@ -25,7 +38,7 @@ export const router = createRouter({
     routeTree: rootRoute.addChildren([
         homeRoute,
         loginRoute,
-        projectsRoute,
+        authenticatedRoute.addChildren([projectsRoute]),
     ]),
 })
 
